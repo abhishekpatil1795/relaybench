@@ -45,7 +45,7 @@ test('playback, scenario deep links, injected duplicates, and JSON export work t
 })
 
 test('mobile layout is keyboard accessible and avoids page overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 320, height: 844 })
   await page.goto('/')
   const viewportFits = await page.evaluate(() => document.documentElement.scrollWidth === innerWidth)
   expect(viewportFits).toBe(true)

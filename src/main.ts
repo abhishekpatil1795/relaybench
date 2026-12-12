@@ -61,6 +61,7 @@ function renderPlayback() {
 function render() {
   const snapshot = queue.snapshot()
   assign('clock', clock(snapshot.now))
+  chart.update(snapshot.events, snapshot.now)
   if (snapshot.events.length === lastEventCount) return
   lastEventCount = snapshot.events.length
   const visible = snapshot.jobs.filter(job => job.status !== 'scheduled')
@@ -77,7 +78,6 @@ function render() {
   assign('retries', retries)
   assign('dead', dead)
   assign('job-summary', `${visible.length} ${visible.length === 1 ? 'job' : 'jobs'} received · ${deduplicated} duplicate ${deduplicated === 1 ? 'effect' : 'effects'} suppressed`)
-  chart.update(snapshot.events, snapshot.now)
   const newest = snapshot.events.slice(-5).reverse()
   byId('events').innerHTML = newest.length
     ? eventItems(newest, true) : '<li class="empty-cell">Run or step to see queue events.</li>'
@@ -95,8 +95,8 @@ function renderJobs(list = queue.snapshot().jobs.filter(job => job.status !== 's
   const start = page * pageSize
   jobs.innerHTML = jobRows(matching.slice(start, start + pageSize))
   if (focused) {
-    const nextFocus = jobs.querySelector<HTMLButtonElement>(`[data-job="${focused}"]`)
-    ;(nextFocus ?? filterInput).focus({ preventScroll: true })
+    const nextFocus = jobs.querySelector<HTMLButtonElement>(`[data-job="${focused}"]`) ?? filterInput
+    nextFocus.focus({ preventScroll: true })
   }
   assign('page-range', matching.length
     ? `${start + 1}–${Math.min(start + pageSize, matching.length)} of ${matching.length} jobs` : '0 jobs')
@@ -197,8 +197,8 @@ filterInput.addEventListener('change', () => {
 })
 
 details.addEventListener('close', () => {
-  const job = document.querySelector<HTMLButtonElement>(`[data-job="${inspected}"]`)
-  ;(job ?? filterInput).focus({ preventScroll: true })
+  const nextFocus = document.querySelector<HTMLButtonElement>(`[data-job="${inspected}"]`) ?? filterInput
+  nextFocus.focus({ preventScroll: true })
   inspected = undefined
 })
 
